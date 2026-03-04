@@ -62,6 +62,36 @@ def test_packager_end_to_end(addon_repo: Path) -> None:
         assert 'TestAddon/CHANGELOG.md' in names
 
 
+def test_packager_pkgmeta_ignore(addon_repo: Path) -> None:
+    """Paths listed under ``ignore`` in .pkgmeta are left out of the package."""
+    (addon_repo / 'AGENTS.md').write_text('Agent guidance.\n', encoding='utf-8')
+    (addon_repo / 'justfile').write_text('build:\n    echo built\n', encoding='utf-8')
+    (addon_repo / 'docs').mkdir()
+    (addon_repo / 'docs' / 'API.md').write_text('# API\n', encoding='utf-8')
+    (addon_repo / 'spec').mkdir()
+    (addon_repo / 'spec' / 'test_spec.lua').write_text('describe("t", function() end)\n', encoding='utf-8')
+    (addon_repo / '.pkgmeta').write_text(
+        'package-as: TestAddon\nignore:\n    - spec\n    - docs\n    - AGENTS.md\n    - justfile\n',
+        encoding='utf-8',
+    )
+
+    def git(*args: str) -> None:
+        subprocess.run(['git', '-C', str(addon_repo), *args], check=True, capture_output=True)
+
+    git('add', '-A')
+    git('-c', 'user.email=t@e.com', '-c', 'user.name=T', 'commit', '-qm', 'Add dev files')
+    git('tag', '-f', 'v1.0.0')
+
+    _packager, exit_code = _run_packager(str(addon_repo))
+    assert exit_code == '0'
+    pkgdir = addon_repo / '.release' / 'TestAddon'
+    assert (pkgdir / 'TestAddon.lua').is_file()
+    assert not (pkgdir / 'AGENTS.md').exists()
+    assert not (pkgdir / 'justfile').exists()
+    assert not (pkgdir / 'docs').exists()
+    assert not (pkgdir / 'spec').exists()
+
+
 def test_packager_zipfile_root_dirs(addon_repo: Path) -> None:
     """Zip archives contain the package directory as their single root."""
     _packager, _exit_code = _run_packager(str(addon_repo))

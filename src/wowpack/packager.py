@@ -192,7 +192,7 @@ def copy_directory_tree(
     prefix = ''
     try:
         rel = os.path.relpath(destdir, ctx.pkgdir).replace(os.sep, '/') if ctx.pkgdir else ''
-        if rel and rel != '..' and not rel.startswith('../'):
+        if rel and rel not in ('.', '..') and not rel.startswith('../'):
             prefix = rel + '/'
     except ValueError:
         prefix = ''
