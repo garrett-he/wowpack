@@ -1,0 +1,92 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = [ "hatchling" ]
+
+[project]
+name = "wowpack"
+version = "0.1.0"
+description = "A CLI tool that helps World of Warcraft addon authors package and publish their addons."
+readme = "README.md"
+keywords = [ "addon", "curseforge", "packaging", "wago", "world-of-warcraft" ]
+license = { text = "MIT" }
+maintainers = [ { name = "Garrett HE", email = "garrett.he@outlook.com" } ]
+authors = [ { name = "Garrett HE", email = "garrett.he@outlook.com" } ]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "typer>=0.29.3",
+]
+optional-dependencies.dev = [
+    "pre-commit>=4.7.0",
+    "pyproject-fmt>=2.31.2",
+    "pyrefly>=1.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "rumdl>=0.3.6",
+]
+urls.Documentation = "https://github.com/garrett-he/wowpack/blob/main/README.md"
+urls.Homepage = "https://github.com/garrett-he/wowpack"
+urls.Issues = "https://github.com/garrett-he/wowpack/issues"
+urls.Repository = "https://github.com/garrett-he/wowpack.git"
+scripts.wowpack = "wowpack.cli:app"
+
+[tool.hatch]
+build.targets.wheel.packages = [ "src/wowpack" ]
+
+[tool.ruff]
+line-length = 120
+indent-width = 4
+format.indent-style = "space"
+format.quote-style = "single"
+format.line-ending = "lf"
+lint.select = [ "A", "B", "C4", "D", "E", "F", "I", "N", "RUF", "SIM", "TCH", "UP", "W" ]
+lint.pydocstyle.convention = "google"
+
+[tool.pyproject-fmt]
+indent = 4
+keep_full_version = true
+generate_python_version_classifiers = true
+max_supported_python = "3.14"
+
+[tool.pyrefly]
+project-includes = [ "src", "tests" ]
+errors.implicit-abstract-class = "error"
+errors.implicitly-defined-attribute = "error"
+errors.missing-override-decorator = "error"
+errors.unannotated-attribute = "error"
+errors.unannotated-parameter = "error"
+errors.unannotated-return = "error"
+errors.untyped-import = "error"
+preset = "strict"
+
+[tool.pytest]
+ini_options.addopts = "-ra --strict-markers --strict-config --cov=wowpack --cov-report=term-missing"
+
+[tool.coverage]
+run.source = [ "wowpack" ]
+report.fail_under = 80
+report.show_missing = true
+
+[tool.rumdl]
+line-length = 120
+disable = [
+    "MD033",
+    "MD034",
+    "MD041",
+]
+MD004.style = "dash"
+MD007.indent = 2
+MD013.line_length = 120
+MD013.strict = false
+MD013.code_blocks = false
+MD013.tables = false
+MD024.allow_different_nesting = true
+MD026.punctuation = ".,;:!"
