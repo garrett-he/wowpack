@@ -6,6 +6,28 @@ import pytest
 
 from wowpack.packager import Options, Packager
 
+CI_ENV_VARS = (
+    'GITHUB_ACTIONS',
+    'GITHUB_EVENT_NAME',
+    'GITHUB_REF',
+    'TRAVIS',
+    'TRAVIS_BRANCH',
+    'TRAVIS_PULL_REQUEST',
+    'TRAVIS_TAG',
+)
+
+
+@pytest.fixture(autouse=True)
+def isolate_ci_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove CI detection variables that leak in when the suite runs inside CI.
+
+    ``GITHUB_ACTIONS`` and friends make the packager skip packaging on tagged
+    checkouts and force typer's terminal-styled help output, so they must not
+    be visible to tests that do not set them explicitly.
+    """
+    for name in CI_ENV_VARS:
+        monkeypatch.delenv(name, raising=False)
+
 
 @pytest.fixture
 def packager(tmp_path: Path) -> Packager:
